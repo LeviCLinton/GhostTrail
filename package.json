@@ -1,3 +1,1 @@
-{ "name":"ghosttrail","private":true,"workspaces":["apps/*","packages/*"],
-  "scripts":{"test":"vitest run","audit":"npm audit --omit=dev --audit-level=high"},
-  "devDependencies":{"vitest":"^2.1.0","typescript":"^5.6.0"} }
+{"name":"ghosttrail","private":true,"workspaces":["apps/*","packages/*"],"scripts":{"test":"vitest run","audit":"npm audit --omit=dev --audit-level=high"},"devDependencies":{"@types/node":"^26.6.11","typescript":"^5.6.0","vitest":"^2.1.0"}}
