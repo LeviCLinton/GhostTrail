@@ -11,6 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
+      - run: npx prisma generate --schema apps/api/prisma/schema.prisma
       - run: npm audit --omit=dev --audit-level=high
       - run: npx tsc --noEmit -p .
       - run: npm test
