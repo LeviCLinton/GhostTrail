@@ -1,24 +1,50 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql"; url = env("DATABASE_URL") } // use ?sslmode=require
-model User {
-  id String @id @default(uuid()) @db.Uuid
-  emailHash String @unique        // HMAC(email, server pepper): login lookup only
-  authVerifier String             // Argon2id(authKey), never the passphrase
-  vaultSalt String; wrappedMek String; wrappedMekRecovery String; kdfIterations Int
-  totpSecretEnc String?           // encrypted with server KMS key
-  createdAt DateTime @default(now())
-  records Record[]; tickets Ticket[]
+generator client {
+  provider = "prisma-client-js"
 }
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") // use ?sslmode=require
+}
+
+model User {
+  id                 String   @id @default(uuid()) @db.Uuid
+  emailHash          String   @unique // HMAC(email, server pepper): login lookup only
+  authVerifier       String // Argon2id(authKey), never the passphrase
+  vaultSalt          String
+  wrappedMek         String
+  wrappedMekRecovery String
+  kdfIterations      Int
+  totpSecretEnc      String? // encrypted with server KMS key
+  createdAt          DateTime @default(now())
+  records            Record[]
+  tickets            Ticket[]
+}
+
 model Record {
-  id String @id @default(uuid()) @db.Uuid
-  userId String @db.Uuid; user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind String; status String; domainHash String?
-  iv String; ciphertext String; updatedAt DateTime @updatedAt
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       String
+  status     String
+  domainHash String?
+  iv         String
+  ciphertext String
+  updatedAt  DateTime @updatedAt
+
   @@index([userId, status])
 }
+
 model Ticket {
-  id String @id @default(uuid()) @db.Uuid   // relay: ticket-<id>@relay.domain
-  userId String @db.Uuid; user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  jurisdiction String; stage String; dueAt DateTime; createdAt DateTime @default(now())
-  threadIv String?; threadCt String?        // inbound replies, encrypted on receipt
+  id           String   @id @default(uuid()) @db.Uuid // relay: ticket-<id>@relay.domain
+  userId       String   @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jurisdiction String
+  stage        String
+  dueAt        DateTime
+  createdAt    DateTime @default(now())
+  threadIv     String? // inbound replies, encrypted on receipt
+  threadCt     String?
+
+  @@index([userId])
 }
