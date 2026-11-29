@@ -1,0 +1,15 @@
+app.yourdomain.com {
+  encode zstd gzip
+  tls { protocols tls1.2 tls1.3 }
+  header {
+    Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.yourdomain.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    X-Content-Type-Options nosniff
+    X-Frame-Options DENY
+    Referrer-Policy no-referrer
+    Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    -Server
+  }
+  handle /api/* { reverse_proxy api:3000 }
+  handle { root * /srv/web; try_files {path} /index.html; file_server }
+}
