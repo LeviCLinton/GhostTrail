@@ -19,8 +19,8 @@ function Ring({ score }: { score: number }) {
 }
 
 export default function App() {
-  const vault = useMemo(() => new Vault(5 * 60_000, setUnlocked), []);
   const [unlocked, setUnlocked] = useState(false);
+  const vault = useMemo(() => new Vault(5 * 60_000, setUnlocked), []);
   const [items, setItems] = useState(demo);
   const [confirm, setConfirm] = useState<Item | null>(null);
   const [typed, setTyped] = useState('');
