@@ -1,0 +1,2 @@
+{ "version": 1, "brokers": { "peoplefinder.example": { "optOutUrl": "https://peoplefinder.example/optout",
+  "steps": [ {"fill":"#email","from":"email"}, {"click":"button[type=submit]"}, {"expectText":"check your email"} ] } } }
