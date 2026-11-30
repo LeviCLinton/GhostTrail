@@ -15,10 +15,12 @@ model User {
   wrappedMek         String
   wrappedMekRecovery String
   kdfIterations      Int
-  totpSecretEnc      String? // encrypted with server KMS key
+  totpSecretEnc      String? // AES-256-GCM sealed with server TOTP_KEY
+  mfaEnabled         Boolean  @default(false)
   createdAt          DateTime @default(now())
   records            Record[]
   tickets            Ticket[]
+  refreshTokens      RefreshToken[]
 }
 
 model Record {
@@ -46,5 +48,20 @@ model Ticket {
   threadIv     String? // inbound replies, encrypted on receipt
   threadCt     String?
 
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyId  String    @db.Uuid // one login session = one family; reuse revokes the family
+  tokenHash String    @unique // SHA-256 of the cookie value; raw token is never stored
+  expiresAt DateTime
+  usedAt    DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([familyId])
   @@index([userId])
 }
