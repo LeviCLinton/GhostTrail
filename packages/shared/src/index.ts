@@ -28,3 +28,12 @@ const T: Record<Jurisdiction, string> = {
 export function erasureLetter(j: Jurisdiction, o: { company: string; identifiers: string[]; relayAddress: string }) {
   return `To: Data Protection Officer, ${o.company}\n\nSubject: Erasure request\n\n${T[j]}\n\nIdentifiers to match:\n${o.identifiers.map(i => `- ${i}`).join('\n')}\n\nReply only to: ${o.relayAddress}\nIf you need to verify my identity, tell me what you require.`;
 }
+
+// ---- Auth ----
+const b64k = z.string().min(32).max(128).regex(/^[A-Za-z0-9+/=]+$/);
+export const VaultEnvelopeSchema = z.object({
+  salt: b64, wrappedMek: b64, wrappedMekRecovery: b64, kdfIterations: z.number().int().min(600_000).max(10_000_000),
+}).strict();
+export const RegisterSchema = z.object({ email: z.string().email().max(254), authKey: b64k, envelope: VaultEnvelopeSchema }).strict();
+export const LoginSchema = z.object({ email: z.string().email().max(254), authKey: b64k, totp: z.string().regex(/^\d{6}$/).optional() }).strict();
+export const TotpCodeSchema = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
