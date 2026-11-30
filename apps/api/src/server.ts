@@ -7,6 +7,7 @@ import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { EncryptedRecordSchema, IdParam } from '@ghosttrail/shared';
 import { buildLogger } from './logger.js';
+import { registerAuth } from './auth.js';
 
 const prisma = new PrismaClient();
 const app = Fastify({ loggerInstance: buildLogger(), bodyLimit: 256_000, disableRequestLogging: true });
@@ -14,6 +15,7 @@ await app.register(cookie);
 await app.register(jwt, { secret: process.env.JWT_SECRET!, cookie: { cookieName: 'at', signed: false }, sign: { expiresIn: '10m' } });
 await app.register(rateLimit, { global: true, max: 120, timeWindow: '1 minute', redis: new Redis(process.env.REDIS_URL!) });
 
+await registerAuth(app, prisma);
 app.decorate('auth', async (req: any, reply: any) => { try { await req.jwtVerify(); } catch { reply.code(401).send({ error: 'unauthorized' }); } });
 const uid = (req: any): string => req.user.sub;
 const guard = { onRequest: [(app as any).auth] };
